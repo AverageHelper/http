@@ -1,6 +1,10 @@
-use std::convert::TryFrom;
-use std::str::FromStr;
-use std::{cmp, fmt, hash, str};
+#[cfg(feature = "alloc")]
+use alloc::string::String;
+#[cfg(feature = "alloc")]
+use alloc::vec::Vec;
+use core::convert::TryFrom;
+use core::str::FromStr;
+use core::{cmp, fmt, hash, str};
 
 use bytes::Bytes;
 
@@ -87,6 +91,7 @@ impl PathAndQuery {
         PathAndQuery::try_from(src.as_ref())
     }
 
+    #[cfg(feature = "alloc")] // unused expect in "alloc"
     pub(super) fn empty() -> Self {
         PathAndQuery {
             data: ByteStr::new(),
@@ -94,6 +99,7 @@ impl PathAndQuery {
         }
     }
 
+    #[cfg(feature = "alloc")] // unused expect in "alloc"
     pub(super) fn slash() -> Self {
         PathAndQuery {
             data: ByteStr::from_static("/"),
@@ -101,6 +107,7 @@ impl PathAndQuery {
         }
     }
 
+    #[cfg(feature = "alloc")] // unused expect in "alloc"
     pub(super) fn star() -> Self {
         PathAndQuery {
             data: ByteStr::from_static("*"),
@@ -236,6 +243,7 @@ impl TryFrom<&str> for PathAndQuery {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl TryFrom<Vec<u8>> for PathAndQuery {
     type Error = InvalidUri;
     #[inline]
@@ -244,6 +252,7 @@ impl TryFrom<Vec<u8>> for PathAndQuery {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl TryFrom<String> for PathAndQuery {
     type Error = InvalidUri;
     #[inline]
@@ -252,6 +261,7 @@ impl TryFrom<String> for PathAndQuery {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl TryFrom<&String> for PathAndQuery {
     type Error = InvalidUri;
     #[inline]
@@ -335,6 +345,7 @@ impl PartialEq<PathAndQuery> for str {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl PartialEq<String> for PathAndQuery {
     #[inline]
     fn eq(&self, other: &String) -> bool {
@@ -342,6 +353,7 @@ impl PartialEq<String> for PathAndQuery {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl PartialEq<PathAndQuery> for String {
     #[inline]
     fn eq(&self, other: &PathAndQuery) -> bool {
@@ -384,6 +396,7 @@ impl PartialOrd<PathAndQuery> for &str {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl PartialOrd<String> for PathAndQuery {
     #[inline]
     fn partial_cmp(&self, other: &String) -> Option<cmp::Ordering> {
@@ -391,6 +404,7 @@ impl PartialOrd<String> for PathAndQuery {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl PartialOrd<PathAndQuery> for String {
     #[inline]
     fn partial_cmp(&self, other: &PathAndQuery) -> Option<cmp::Ordering> {
@@ -537,7 +551,7 @@ const fn scan_path_and_query(bytes: &[u8]) -> Result<Scanned, ErrorKind> {
     })
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "std"))]
 mod tests {
     use super::*;
 

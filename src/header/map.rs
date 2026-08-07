@@ -1,10 +1,13 @@
+#![cfg(feature = "std")] // usage of the default hasher and liballoc
+
+use alloc::boxed::Box;
+use alloc::{vec, vec::Vec};
+use core::hash::{BuildHasher, Hash, Hasher};
+use core::iter::{FromIterator, FusedIterator};
+use core::marker::PhantomData;
+use core::{fmt, mem, ops, ptr};
 use std::collections::hash_map::RandomState;
 use std::collections::HashMap;
-use std::convert::TryFrom;
-use std::hash::{BuildHasher, Hash, Hasher};
-use std::iter::{FromIterator, FusedIterator};
-use std::marker::PhantomData;
-use std::{fmt, mem, ops, ptr, vec};
 
 use crate::Error;
 
@@ -158,7 +161,7 @@ pub struct IntoIter<T> {
 /// associated value.
 #[derive(Debug)]
 pub struct Keys<'a, T> {
-    inner: ::std::slice::Iter<'a, Bucket<T>>,
+    inner: ::core::slice::Iter<'a, Bucket<T>>,
 }
 
 /// `HeaderMap` value iterator.
@@ -255,7 +258,7 @@ pub struct ValueIterMut<'a, T> {
 #[derive(Debug)]
 pub struct ValueDrain<'a, T> {
     first: Option<T>,
-    next: Option<::std::vec::IntoIter<T>>,
+    next: Option<::alloc::vec::IntoIter<T>>,
     lt: PhantomData<&'a mut HeaderMap<T>>,
 }
 
@@ -3696,7 +3699,7 @@ impl fmt::Display for MaxSizeReached {
     }
 }
 
-impl std::error::Error for MaxSizeReached {}
+impl core::error::Error for MaxSizeReached {}
 
 // ===== impl Utils =====
 
@@ -3755,7 +3758,7 @@ impl FnvHasher {
     }
 }
 
-impl std::hash::Hasher for FnvHasher {
+impl core::hash::Hasher for FnvHasher {
     #[inline]
     fn finish(&self) -> u64 {
         self.0
@@ -3877,6 +3880,7 @@ mod into_header_name {
 
 mod as_header_name {
     use super::{Entry, HdrName, HeaderMap, HeaderName, InvalidHeaderName, MaxSizeReached};
+    use alloc::string::String;
 
     /// A marker trait used to identify values that can be used as search keys
     /// to a `HeaderMap`.

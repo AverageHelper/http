@@ -1,4 +1,6 @@
-use std::convert::TryInto;
+#![cfg(feature = "alloc")] // usage of Uri and Scheme, which need alloc
+
+use core::convert::TryInto;
 
 use super::{Authority, Parts, PathAndQuery, Scheme};
 use crate::Uri;
@@ -170,7 +172,7 @@ impl From<Uri> for Builder {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "std"))]
 mod tests {
     use super::*;
 

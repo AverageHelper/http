@@ -1,4 +1,6 @@
-use std::str::FromStr;
+#![cfg(feature = "alloc")] // usage of Uri
+
+use core::str::FromStr;
 
 use super::{ErrorKind, InvalidUri, Port, Uri, URI_CHARS};
 

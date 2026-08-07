@@ -15,13 +15,15 @@
 //! assert_eq!(Method::POST.as_str(), "POST");
 //! ```
 
-use self::extension::{AllocatedExtension, InlineExtension};
+#[cfg(feature = "alloc")]
+use self::extension::AllocatedExtension;
+use self::extension::InlineExtension;
 use self::Inner::*;
 
-use std::convert::TryFrom;
-use std::error::Error;
-use std::str::FromStr;
-use std::{fmt, str};
+use core::convert::TryFrom;
+use core::error::Error;
+use core::str::FromStr;
+use core::{fmt, str};
 
 /// The Request Method (VERB)
 ///
@@ -64,6 +66,7 @@ enum Inner {
     // If the extension is short enough, store it inline
     ExtensionInline(InlineExtension),
     // Otherwise, allocate it
+    #[cfg(feature = "alloc")]
     ExtensionAllocated(AllocatedExtension),
 }
 
@@ -131,9 +134,16 @@ impl Method {
                 if src.len() <= InlineExtension::MAX {
                     Method::extension_inline(src)
                 } else {
-                    let allocated = AllocatedExtension::new(src)?;
+                    #[cfg(feature = "alloc")]
+                    {
+                        let allocated = AllocatedExtension::new(src)?;
 
-                    Ok(Method(ExtensionAllocated(allocated)))
+                        Ok(Method(ExtensionAllocated(allocated)))
+                    }
+                    #[cfg(not(feature = "alloc"))]
+                    {
+                        Err(InvalidMethod::new())
+                    }
                 }
             }
         }
@@ -181,6 +191,7 @@ impl Method {
             Patch => "PATCH",
             Query => "QUERY",
             ExtensionInline(ref inline) => inline.as_str(),
+            #[cfg(feature = "alloc")]
             ExtensionAllocated(ref allocated) => allocated.as_str(),
         }
     }
@@ -195,14 +206,14 @@ impl AsRef<str> for Method {
 
 impl Ord for Method {
     #[inline]
-    fn cmp(&self, other: &Method) -> std::cmp::Ordering {
+    fn cmp(&self, other: &Method) -> core::cmp::Ordering {
         self.as_ref().cmp(other.as_ref())
     }
 }
 
 impl PartialOrd for Method {
     #[inline]
-    fn partial_cmp(&self, other: &Method) -> Option<std::cmp::Ordering> {
+    fn partial_cmp(&self, other: &Method) -> Option<core::cmp::Ordering> {
         Some(self.cmp(other))
     }
 }
@@ -326,12 +337,17 @@ impl Error for InvalidMethod {}
 
 mod extension {
     use super::InvalidMethod;
-    use std::str;
+    #[cfg(feature = "alloc")]
+    use alloc::boxed::Box;
+    #[cfg(feature = "alloc")]
+    use alloc::{vec, vec::Vec};
+    use core::str;
 
     #[derive(Clone, PartialEq, Eq, Hash)]
     // Invariant: the first self.1 bytes of self.0 are valid UTF-8.
     pub struct InlineExtension([u8; InlineExtension::MAX], u8);
 
+    #[cfg(feature = "alloc")]
     #[derive(Clone, PartialEq, Eq, Hash)]
     // Invariant: self.0 contains valid UTF-8.
     pub struct AllocatedExtension(Box<[u8]>);
@@ -358,6 +374,7 @@ mod extension {
         }
     }
 
+    #[cfg(feature = "alloc")]
     impl AllocatedExtension {
         pub fn new(src: &[u8]) -> Result<AllocatedExtension, InvalidMethod> {
             let mut data: Vec<u8> = vec![0; src.len()];
@@ -439,7 +456,7 @@ mod extension {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "std"))]
 mod test {
     use super::*;
 

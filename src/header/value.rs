@@ -1,11 +1,15 @@
 use bytes::{Bytes, BytesMut};
 
-use std::convert::TryFrom;
-use std::error::Error;
-use std::fmt::Write;
-use std::hash::{Hash, Hasher};
-use std::str::FromStr;
-use std::{cmp, fmt, str};
+#[cfg(feature = "alloc")]
+use alloc::string::String;
+#[cfg(feature = "alloc")]
+use alloc::vec::Vec;
+use core::convert::TryFrom;
+use core::error::Error;
+use core::fmt::Write;
+use core::hash::{Hash, Hasher};
+use core::str::FromStr;
+use core::{cmp, fmt, str};
 
 use crate::header::name::HeaderName;
 
@@ -206,7 +210,7 @@ impl HeaderValue {
     }
 
     fn from_shared(src: Bytes) -> Result<HeaderValue, InvalidHeaderValue> {
-        HeaderValue::try_from_generic(src, std::convert::identity)
+        HeaderValue::try_from_generic(src, core::convert::identity)
     }
 
     fn try_from_generic<T: AsRef<[u8]>, F: FnOnce(T) -> Bytes>(
@@ -411,13 +415,14 @@ macro_rules! from_integers {
             }
         }
 
+        #[cfg(feature = "std")]
         #[test]
         fn $name() {
             let n: $t = 55;
             let val = HeaderValue::from(n);
             assert_eq!(val, &n.to_string());
 
-            let n = ::std::$t::MAX;
+            let n = ::core::$t::MAX;
             let val = HeaderValue::from(n);
             assert_eq!(val, &n.to_string());
         }
@@ -454,7 +459,7 @@ from_integers! {
     from_isize: isize => 20
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "std"))]
 mod from_header_name_tests {
     use super::*;
     use crate::header::map::HeaderMap;
@@ -506,6 +511,7 @@ impl TryFrom<&str> for HeaderValue {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl TryFrom<&String> for HeaderValue {
     type Error = InvalidHeaderValue;
     #[inline]
@@ -523,6 +529,7 @@ impl TryFrom<&[u8]> for HeaderValue {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl TryFrom<String> for HeaderValue {
     type Error = InvalidHeaderValue;
 
@@ -532,6 +539,7 @@ impl TryFrom<String> for HeaderValue {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl TryFrom<Vec<u8>> for HeaderValue {
     type Error = InvalidHeaderValue;
 
@@ -675,6 +683,7 @@ impl PartialOrd<HeaderValue> for [u8] {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl PartialEq<String> for HeaderValue {
     #[inline]
     fn eq(&self, other: &String) -> bool {
@@ -682,6 +691,7 @@ impl PartialEq<String> for HeaderValue {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl PartialOrd<String> for HeaderValue {
     #[inline]
     fn partial_cmp(&self, other: &String) -> Option<cmp::Ordering> {
@@ -689,6 +699,7 @@ impl PartialOrd<String> for HeaderValue {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl PartialEq<HeaderValue> for String {
     #[inline]
     fn eq(&self, other: &HeaderValue) -> bool {
@@ -696,6 +707,7 @@ impl PartialEq<HeaderValue> for String {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl PartialOrd<HeaderValue> for String {
     #[inline]
     fn partial_cmp(&self, other: &HeaderValue) -> Option<cmp::Ordering> {
@@ -751,6 +763,7 @@ impl PartialOrd<HeaderValue> for &str {
     }
 }
 
+#[cfg(feature = "std")]
 #[test]
 fn test_try_from() {
     HeaderValue::try_from(vec![127]).unwrap_err();

@@ -1,8 +1,9 @@
-use std::error;
-use std::fmt;
-use std::result;
+use core::error;
+use core::fmt;
+use core::result;
 
 use crate::header;
+#[cfg(feature = "std")]
 use crate::header::MaxSizeReached;
 use crate::method;
 use crate::status;
@@ -28,6 +29,7 @@ enum ErrorKind {
     UriParts(uri::InvalidUriParts),
     HeaderName(header::InvalidHeaderName),
     HeaderValue(header::InvalidHeaderValue),
+    #[cfg(feature = "std")]
     MaxSizeReached(MaxSizeReached),
 }
 
@@ -47,6 +49,7 @@ impl fmt::Display for Error {
 }
 
 impl Error {
+    #[cfg(feature = "alloc")] // unused except in "alloc"
     pub(crate) fn is_empty_uri(&self) -> bool {
         match self.inner {
             ErrorKind::Uri(ref err) => err.is_empty(),
@@ -70,6 +73,7 @@ impl Error {
             UriParts(ref e) => e,
             HeaderName(ref e) => e,
             HeaderValue(ref e) => e,
+            #[cfg(feature = "std")]
             MaxSizeReached(ref e) => e,
         }
     }
@@ -83,6 +87,7 @@ impl error::Error for Error {
     }
 }
 
+#[cfg(feature = "std")]
 impl From<MaxSizeReached> for Error {
     fn from(err: MaxSizeReached) -> Error {
         Error {
@@ -139,8 +144,8 @@ impl From<header::InvalidHeaderValue> for Error {
     }
 }
 
-impl From<std::convert::Infallible> for Error {
-    fn from(err: std::convert::Infallible) -> Error {
+impl From<core::convert::Infallible> for Error {
+    fn from(err: core::convert::Infallible) -> Error {
         match err {}
     }
 }

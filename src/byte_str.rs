@@ -1,6 +1,8 @@
 use bytes::Bytes;
 
-use std::{ops, str};
+#[cfg(feature = "alloc")]
+use alloc::string::String;
+use core::{ops, str};
 
 #[derive(Debug, Clone, Eq, PartialEq, Ord, PartialOrd, Hash)]
 pub(crate) struct ByteStr {
@@ -9,6 +11,7 @@ pub(crate) struct ByteStr {
 }
 
 impl ByteStr {
+    #[cfg(feature = "alloc")] // unused except in "alloc"
     #[inline]
     pub fn new() -> ByteStr {
         ByteStr {
@@ -46,7 +49,7 @@ impl ByteStr {
         ByteStr { bytes }
     }
 
-    pub(crate) fn from_utf8(bytes: Bytes) -> Result<ByteStr, std::str::Utf8Error> {
+    pub(crate) fn from_utf8(bytes: Bytes) -> Result<ByteStr, core::str::Utf8Error> {
         str::from_utf8(&bytes)?;
         // Invariant: just checked is utf8
         Ok(ByteStr { bytes })
@@ -64,6 +67,7 @@ impl ops::Deref for ByteStr {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl From<String> for ByteStr {
     #[inline]
     fn from(src: String) -> ByteStr {

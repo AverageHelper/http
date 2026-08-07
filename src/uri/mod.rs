@@ -22,22 +22,37 @@
 //! assert_eq!(uri.path(), "/install.html");
 //! ```
 
+#[cfg(feature = "alloc")]
 use crate::byte_str::ByteStr;
-use std::convert::TryFrom;
 
+#[cfg(feature = "alloc")]
 use bytes::Bytes;
 
-use std::error::Error;
-use std::fmt;
-use std::hash::{Hash, Hasher};
-use std::str::{self, FromStr};
+#[cfg(feature = "alloc")]
+use alloc::boxed::Box;
+#[cfg(feature = "alloc")]
+use alloc::string::String;
+#[cfg(feature = "alloc")]
+use alloc::vec::Vec;
+#[cfg(feature = "alloc")]
+use core::convert::TryFrom;
+use core::error::Error;
+use core::fmt;
+#[cfg(feature = "alloc")]
+use core::hash::{Hash, Hasher};
+use core::str;
+#[cfg(feature = "alloc")]
+use core::str::FromStr;
 
+#[cfg(feature = "alloc")]
 use self::scheme::Scheme2;
 
 pub use self::authority::Authority;
+#[cfg(feature = "alloc")]
 pub use self::builder::Builder;
 pub use self::path::PathAndQuery;
 pub use self::port::Port;
+#[cfg(feature = "alloc")]
 pub use self::scheme::Scheme;
 
 mod authority;
@@ -92,6 +107,7 @@ mod tests;
 /// assert_eq!(uri.host(), Some("www.rust-lang.org"));
 /// assert_eq!(uri.path(), "/install.html");
 /// ```
+#[cfg(feature = "alloc")] // use of Scheme, which requires "alloc"
 #[derive(Clone)]
 pub struct Uri {
     scheme: Scheme,
@@ -102,6 +118,7 @@ pub struct Uri {
 /// The various parts of a URI.
 ///
 /// This struct is used to provide to and retrieve from a URI.
+#[cfg(feature = "alloc")] // use of Scheme, which requires "alloc"
 #[derive(Debug, Default)]
 pub struct Parts {
     /// The scheme component of a URI
@@ -128,16 +145,22 @@ pub struct InvalidUriParts(InvalidUri);
 #[derive(Debug, Eq, PartialEq)]
 enum ErrorKind {
     InvalidUriChar,
+    #[cfg(feature = "alloc")]
     InvalidScheme,
     InvalidAuthority,
     InvalidPort,
+    #[cfg(feature = "alloc")]
     InvalidFormat,
+    #[cfg(feature = "alloc")]
     SchemeMissing,
+    #[cfg(feature = "alloc")]
     AuthorityMissing,
+    #[cfg(feature = "alloc")]
     PathAndQueryMissing,
     PathDoesNotStartWithSlash,
     TooLong,
     Empty,
+    #[cfg(feature = "alloc")]
     SchemeTooLong,
 }
 
@@ -181,6 +204,7 @@ const URI_CHARS: [u8; 256] = [
         0,     0,     0,     0,     0,     0                              // 25x
 ];
 
+#[cfg(feature = "alloc")]
 impl Uri {
     /// Creates a new builder-style object to manufacture a `Uri`.
     ///
@@ -706,6 +730,7 @@ impl Uri {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl TryFrom<&[u8]> for Uri {
     type Error = InvalidUri;
 
@@ -715,6 +740,7 @@ impl TryFrom<&[u8]> for Uri {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl TryFrom<&str> for Uri {
     type Error = InvalidUri;
 
@@ -724,6 +750,7 @@ impl TryFrom<&str> for Uri {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl TryFrom<&String> for Uri {
     type Error = InvalidUri;
 
@@ -733,6 +760,7 @@ impl TryFrom<&String> for Uri {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl TryFrom<String> for Uri {
     type Error = InvalidUri;
 
@@ -742,6 +770,7 @@ impl TryFrom<String> for Uri {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl TryFrom<Vec<u8>> for Uri {
     type Error = InvalidUri;
 
@@ -751,6 +780,7 @@ impl TryFrom<Vec<u8>> for Uri {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl TryFrom<Parts> for Uri {
     type Error = InvalidUriParts;
 
@@ -760,6 +790,7 @@ impl TryFrom<Parts> for Uri {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl TryFrom<&Uri> for Uri {
     type Error = crate::Error;
 
@@ -770,6 +801,7 @@ impl TryFrom<&Uri> for Uri {
 }
 
 /// Convert an `Authority` into a `Uri`.
+#[cfg(feature = "alloc")]
 impl From<Authority> for Uri {
     fn from(authority: Authority) -> Self {
         Self {
@@ -781,6 +813,7 @@ impl From<Authority> for Uri {
 }
 
 /// Convert a `PathAndQuery` into a `Uri`.
+#[cfg(feature = "alloc")]
 impl From<PathAndQuery> for Uri {
     fn from(path_and_query: PathAndQuery) -> Self {
         Self {
@@ -792,6 +825,7 @@ impl From<PathAndQuery> for Uri {
 }
 
 /// Convert a `Uri` into `Parts`
+#[cfg(feature = "alloc")]
 impl From<Uri> for Parts {
     fn from(src: Uri) -> Self {
         let path_and_query = if src.has_path() {
@@ -820,6 +854,7 @@ impl From<Uri> for Parts {
     }
 }
 
+#[cfg(feature = "alloc")]
 fn parse_full(mut s: Bytes) -> Result<Uri, InvalidUri> {
     // Parse the scheme
     let scheme = match Scheme2::parse(&s[..])? {
@@ -887,6 +922,7 @@ fn parse_full(mut s: Bytes) -> Result<Uri, InvalidUri> {
     })
 }
 
+#[cfg(feature = "alloc")]
 impl FromStr for Uri {
     type Err = InvalidUri;
 
@@ -896,6 +932,7 @@ impl FromStr for Uri {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl PartialEq for Uri {
     fn eq(&self, other: &Uri) -> bool {
         if self.scheme() != other.scheme() {
@@ -918,6 +955,7 @@ impl PartialEq for Uri {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl PartialEq<str> for Uri {
     fn eq(&self, other: &str) -> bool {
         let mut other = other.as_bytes();
@@ -997,27 +1035,32 @@ impl PartialEq<str> for Uri {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl PartialEq<Uri> for str {
     fn eq(&self, uri: &Uri) -> bool {
         uri == self
     }
 }
 
+#[cfg(feature = "alloc")]
 impl PartialEq<&str> for Uri {
     fn eq(&self, other: &&str) -> bool {
         self == *other
     }
 }
 
+#[cfg(feature = "alloc")]
 impl PartialEq<Uri> for &str {
     fn eq(&self, uri: &Uri) -> bool {
         uri == *self
     }
 }
 
+#[cfg(feature = "alloc")]
 impl Eq for Uri {}
 
 /// Returns a `Uri` representing `/`
+#[cfg(feature = "alloc")]
 impl Default for Uri {
     #[inline]
     fn default() -> Uri {
@@ -1029,6 +1072,7 @@ impl Default for Uri {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl fmt::Display for Uri {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         if let Some(scheme) = self.scheme() {
@@ -1051,6 +1095,7 @@ impl fmt::Display for Uri {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl fmt::Debug for Uri {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         fmt::Display::fmt(self, f)
@@ -1070,6 +1115,7 @@ impl From<ErrorKind> for InvalidUriParts {
 }
 
 impl InvalidUri {
+    #[cfg(feature = "alloc")]
     pub(crate) fn is_empty(&self) -> bool {
         self.0 == ErrorKind::Empty
     }
@@ -1077,16 +1123,22 @@ impl InvalidUri {
     fn s(&self) -> &str {
         match self.0 {
             ErrorKind::InvalidUriChar => "invalid uri character",
+            #[cfg(feature = "alloc")]
             ErrorKind::InvalidScheme => "invalid scheme",
             ErrorKind::InvalidAuthority => "invalid authority",
             ErrorKind::InvalidPort => "invalid port",
+            #[cfg(feature = "alloc")]
             ErrorKind::InvalidFormat => "invalid format",
+            #[cfg(feature = "alloc")]
             ErrorKind::SchemeMissing => "scheme missing",
+            #[cfg(feature = "alloc")]
             ErrorKind::AuthorityMissing => "authority missing",
+            #[cfg(feature = "alloc")]
             ErrorKind::PathAndQueryMissing => "path missing",
             ErrorKind::PathDoesNotStartWithSlash => "path does not start with slash",
             ErrorKind::TooLong => "uri too long",
             ErrorKind::Empty => "empty string",
+            #[cfg(feature = "alloc")]
             ErrorKind::SchemeTooLong => "scheme too long",
         }
     }
@@ -1108,6 +1160,7 @@ impl fmt::Display for InvalidUriParts {
 
 impl Error for InvalidUriParts {}
 
+#[cfg(feature = "alloc")]
 impl Hash for Uri {
     fn hash<H>(&self, state: &mut H)
     where

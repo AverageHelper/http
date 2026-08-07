@@ -152,12 +152,25 @@
 //! assert_eq!(uri.path(), "/index.html");
 //! assert_eq!(uri.query(), None);
 //! ```
+//!
+//! # Crate features
+#![cfg_attr(feature = "_doc", doc = document_features::document_features!())]
+//!
+//! To enable `no_std` support, disable these features using `--no-default-features`
+//! or by setting `default-features = false` in your Cargo.toml.
 
 #![deny(warnings, missing_docs, missing_debug_implementations)]
+#![warn(clippy::std_instead_of_alloc, clippy::std_instead_of_core)]
+#![cfg_attr(not(any(feature = "std", test)), no_std)]
+#![cfg_attr(docsrs, feature(doc_cfg))]
 
-//#![cfg_attr(not(feature = "std"), no_std)]
-#[cfg(not(feature = "std"))]
-compile_error!("`std` feature currently required, support for `no_std` may be added later");
+#[cfg(all(test, not(feature = "std")))]
+compile_error!("`std` feature currently required for testing");
+
+#[cfg(feature = "alloc")]
+extern crate alloc;
+
+extern crate core;
 
 #[cfg(test)]
 #[macro_use]
@@ -182,17 +195,24 @@ mod error;
 mod extensions;
 
 pub use crate::error::{Error, Result};
+#[cfg(feature = "std")]
 pub use crate::extensions::Extensions;
 #[doc(no_inline)]
-pub use crate::header::{HeaderMap, HeaderName, HeaderValue};
+#[cfg(feature = "std")]
+pub use crate::header::HeaderMap;
+#[doc(no_inline)]
+pub use crate::header::{HeaderName, HeaderValue};
 pub use crate::method::Method;
+#[cfg(feature = "std")]
 pub use crate::request::Request;
+#[cfg(feature = "std")]
 pub use crate::response::Response;
 pub use crate::status::StatusCode;
+#[cfg(feature = "alloc")]
 pub use crate::uri::Uri;
 pub use crate::version::Version;
 
-#[cfg(test)]
+#[cfg(all(test, feature = "std"))]
 mod tests {
     use super::*;
 

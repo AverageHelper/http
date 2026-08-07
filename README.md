@@ -60,9 +60,13 @@ fn main() {
 }
 ```
 
+# no_std support
+
+Disabling the `std` feature allows compiling for `no_std` environments. See the [crate documentation](https://docs.rs/http) for details.
+
 # Supported Rust Versions
 
-This project follows the [hyper's MSRV _policy_][msrv], though it can be lower, and is currently set to `1.57`.
+This project follows the [hyper's MSRV _policy_][msrv], though it can be lower, and is currently set to `1.81`.
 
 [msrv]: https://hyper.rs/contrib/msrv/
 

@@ -1,7 +1,11 @@
-use std::convert::TryFrom;
-use std::hash::{Hash, Hasher};
-use std::str::FromStr;
-use std::{cmp, fmt, str};
+#[cfg(feature = "alloc")]
+use alloc::string::String;
+#[cfg(feature = "alloc")]
+use alloc::vec::Vec;
+use core::convert::TryFrom;
+use core::hash::{Hash, Hasher};
+use core::str::FromStr;
+use core::{cmp, fmt, str};
 
 use bytes::Bytes;
 
@@ -28,6 +32,7 @@ pub struct Authority {
 }
 
 impl Authority {
+    #[cfg(feature = "alloc")] // unused except in "alloc"
     pub(super) fn empty() -> Self {
         Authority {
             data: ByteStr::new(),
@@ -256,12 +261,14 @@ impl PartialEq<&str> for Authority {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl PartialEq<String> for Authority {
     fn eq(&self, other: &String) -> bool {
         self.data.eq_ignore_ascii_case(other.as_str())
     }
 }
 
+#[cfg(feature = "alloc")]
 impl PartialEq<Authority> for String {
     fn eq(&self, other: &Authority) -> bool {
         self.as_str().eq_ignore_ascii_case(other.as_str())
@@ -318,6 +325,7 @@ impl PartialOrd<&str> for Authority {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl PartialOrd<String> for Authority {
     fn partial_cmp(&self, other: &String) -> Option<cmp::Ordering> {
         let left = self.data.as_bytes().iter().map(|b| b.to_ascii_lowercase());
@@ -326,6 +334,7 @@ impl PartialOrd<String> for Authority {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl PartialOrd<Authority> for String {
     fn partial_cmp(&self, other: &Authority) -> Option<cmp::Ordering> {
         let left = self.as_bytes().iter().map(|b| b.to_ascii_lowercase());
@@ -388,6 +397,7 @@ impl TryFrom<&str> for Authority {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl TryFrom<Vec<u8>> for Authority {
     type Error = InvalidUri;
 
@@ -397,6 +407,7 @@ impl TryFrom<Vec<u8>> for Authority {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl TryFrom<String> for Authority {
     type Error = InvalidUri;
 
@@ -569,7 +580,7 @@ const fn validate_authority_bytes(s: &[u8]) -> Result<usize, AuthorityError> {
     Ok(end)
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "std"))]
 mod tests {
     use super::*;
 

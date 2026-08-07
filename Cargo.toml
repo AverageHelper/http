@@ -20,7 +20,10 @@ A set of types for representing HTTP requests and responses.
 keywords = ["http"]
 categories = ["web-programming"]
 edition = "2021"
-rust-version = "1.57.0"
+rust-version = "1.81.0"
+
+[package.metadata.docs.rs]
+all-features = true
 
 [workspace]
 members = [
@@ -33,15 +36,22 @@ exclude = [
 
 [features]
 default = ["std"]
-std = []
+_doc = ["dep:document-features"]
+
+## Enables the `alloc` crate feature, and any structures which require a default hasher, such as [`HeaderMap`].
+std = ["alloc", "bytes/std"]
+
+## Enables structures which require a global allocator, such as [`Uri`] and large [`Method`] extensions.
+alloc = []
 
 [dependencies]
-bytes = "1"
-itoa = "1"
+bytes = { version = "1", default-features = false }
+document-features = { version = "0.2.12", optional = true }
+itoa = { version = "1", default-features = false }
 
 [dev-dependencies]
-quickcheck = "1"
-rand = "0.10"
-serde = "1.0"
-serde_json = "1.0"
-doc-comment = "0.3"
+quickcheck = { version = "1", default-features = false }
+rand = { version = "0.10", default-features = false, features = ["std_rng", "sys_rng"] }
+serde = { version = "1.0", default-features = false, features = ["std"] }
+serde_json = { version = "1.0", default-features = false, features = ["std"] }
+doc-comment = { version = "0.3", default-features = false }
