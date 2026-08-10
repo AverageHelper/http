@@ -38,15 +38,20 @@ exclude = [
 default = ["std"]
 _doc = ["dep:document-features"]
 
-## Enables the `alloc` crate feature, and any structures which require a default hasher, such as [`HeaderMap`].
+## Enables the `alloc` crate feature, and any structures which require a hashmap, such as [`HeaderMap`].
 std = ["alloc", "bytes/std"]
 
 ## Enables structures which require a global allocator, such as [`Uri`] and large [`Method`] extensions.
-alloc = []
+alloc = [] # "hashbrown?/alloc" is unnecessary
+
+## Enables structures which require a hashmap when not using `std`. Note that this feature is unnecessary when `std` is enabled.
+hashbrown = ["dep:ahash", "dep:hashbrown"]
 
 [dependencies]
+ahash = { version = "0", optional = true, default-features = false }
 bytes = { version = "1", default-features = false }
 document-features = { version = "0.2.12", optional = true }
+hashbrown = { version = "0.12", optional = true }
 itoa = { version = "1", default-features = false }
 
 [dev-dependencies]

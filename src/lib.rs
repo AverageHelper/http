@@ -195,17 +195,17 @@ mod error;
 mod extensions;
 
 pub use crate::error::{Error, Result};
-#[cfg(feature = "std")]
+#[cfg(all(feature = "alloc", any(feature = "std", feature = "hashbrown")))]
 pub use crate::extensions::Extensions;
 #[doc(no_inline)]
-#[cfg(feature = "std")]
+#[cfg(all(feature = "alloc", any(feature = "std", feature = "hashbrown")))]
 pub use crate::header::HeaderMap;
 #[doc(no_inline)]
 pub use crate::header::{HeaderName, HeaderValue};
 pub use crate::method::Method;
-#[cfg(feature = "std")]
+#[cfg(all(feature = "alloc", any(feature = "std", feature = "hashbrown")))]
 pub use crate::request::Request;
-#[cfg(feature = "std")]
+#[cfg(all(feature = "alloc", any(feature = "std", feature = "hashbrown")))]
 pub use crate::response::Response;
 pub use crate::status::StatusCode;
 #[cfg(feature = "alloc")]

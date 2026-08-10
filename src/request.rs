@@ -52,7 +52,7 @@
 //! }
 //! ```
 
-#![cfg(feature = "std")] // usage of HeaderMap, which needs std
+#![cfg(all(feature = "alloc", any(feature = "std", feature = "hashbrown")))] // usage of HeaderMap, which needs a hashmap and liballoc
 
 use core::any::Any;
 use core::convert::TryInto;

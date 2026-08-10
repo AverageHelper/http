@@ -3,7 +3,7 @@ use core::fmt;
 use core::result;
 
 use crate::header;
-#[cfg(feature = "std")]
+#[cfg(all(feature = "alloc", any(feature = "std", feature = "hashbrown")))]
 use crate::header::MaxSizeReached;
 use crate::method;
 use crate::status;
@@ -29,7 +29,7 @@ enum ErrorKind {
     UriParts(uri::InvalidUriParts),
     HeaderName(header::InvalidHeaderName),
     HeaderValue(header::InvalidHeaderValue),
-    #[cfg(feature = "std")]
+    #[cfg(all(feature = "alloc", any(feature = "std", feature = "hashbrown")))]
     MaxSizeReached(MaxSizeReached),
 }
 
@@ -73,7 +73,7 @@ impl Error {
             UriParts(ref e) => e,
             HeaderName(ref e) => e,
             HeaderValue(ref e) => e,
-            #[cfg(feature = "std")]
+            #[cfg(all(feature = "alloc", any(feature = "std", feature = "hashbrown")))]
             MaxSizeReached(ref e) => e,
         }
     }
@@ -87,7 +87,7 @@ impl error::Error for Error {
     }
 }
 
-#[cfg(feature = "std")]
+#[cfg(all(feature = "alloc", any(feature = "std", feature = "hashbrown")))]
 impl From<MaxSizeReached> for Error {
     fn from(err: MaxSizeReached) -> Error {
         Error {

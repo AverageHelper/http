@@ -101,8 +101,17 @@ jobs:
         run: |
           rustup target add thumbv7m-none-eabi
 
-      - name: Test
-        run: cargo build --no-default-features --target thumbv7m-none-eabi
+      - name: Build (no_std)
+        run: cargo build --release --no-default-features --target thumbv7m-none-eabi
+
+      - name: Build (no_std, alloc)
+        run: cargo build --release --no-default-features --features alloc --target thumbv7m-none-eabi
+
+      - name: Build (no_std, hashbrown)
+        run: cargo build --release --no-default-features --features hashbrown --target thumbv7m-none-eabi
+
+      - name: Build (no_std, alloc+hashbrown)
+        run: cargo build --release --no-default-features --features alloc,hashbrown --target thumbv7m-none-eabi
 
   msrv:
     name: Check MSRV

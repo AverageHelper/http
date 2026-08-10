@@ -1,9 +1,12 @@
-#![cfg(feature = "std")] // usage of the default hasher and liballoc
+#![cfg(all(feature = "alloc", any(feature = "std", feature = "hashbrown")))] // usage of hashmap and liballoc
 
 use alloc::boxed::Box;
 use core::any::{type_name, Any, TypeId};
 use core::fmt;
 use core::hash::{BuildHasherDefault, Hasher};
+#[cfg(all(not(feature = "std"), feature = "hashbrown"))]
+use hashbrown::HashMap;
+#[cfg(feature = "std")]
 use std::collections::HashMap;
 
 type AnyMap = HashMap<TypeId, Box<dyn AnyClone + Send + Sync>, BuildHasherDefault<IdHasher>>;

@@ -1,13 +1,17 @@
-#![cfg(feature = "std")] // usage of the default hasher and liballoc
+#![cfg(all(feature = "alloc", any(feature = "std", feature = "hashbrown")))] // usage of hashmap and liballoc
 
+#[cfg(all(not(feature = "std"), feature = "hashbrown"))]
+use ahash::RandomState;
 use alloc::boxed::Box;
 use alloc::{vec, vec::Vec};
 use core::hash::{BuildHasher, Hash, Hasher};
 use core::iter::{FromIterator, FusedIterator};
 use core::marker::PhantomData;
 use core::{fmt, mem, ops, ptr};
-use std::collections::hash_map::RandomState;
-use std::collections::HashMap;
+#[cfg(all(not(feature = "std"), feature = "hashbrown"))]
+use hashbrown::HashMap;
+#[cfg(feature = "std")]
+use std::collections::{hash_map::RandomState, HashMap};
 
 use crate::Error;
 

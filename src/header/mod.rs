@@ -40,7 +40,7 @@ mod map;
 mod name;
 mod value;
 
-#[cfg(feature = "std")]
+#[cfg(all(feature = "alloc", any(feature = "std", feature = "hashbrown")))]
 pub use self::map::{
     AsHeaderName, Drain, Entry, GetAll, HeaderMap, IntoHeaderName, IntoIter, Iter, IterMut, Keys,
     MaxSizeReached, OccupiedEntry, VacantEntry, ValueDrain, ValueIter, ValueIterMut, Values,
